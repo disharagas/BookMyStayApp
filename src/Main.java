@@ -1,15 +1,122 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+import java.util.*;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+class Reservation {
+    String guestName;
+    String roomType;
+
+    Reservation(String guestName, String roomType) {
+        this.guestName = guestName;
+        this.roomType = roomType;
+    }
+}
+
+class BookingRequestQueue {
+
+    private Queue<Reservation> requestQueue;
+
+    BookingRequestQueue() {
+        requestQueue = new LinkedList<>();
+    }
+
+    void addRequest(Reservation r) {
+        requestQueue.add(r);
+    }
+
+    Reservation getNextRequest() {
+        return requestQueue.poll();
+    }
+
+    boolean hasRequests() {
+        return !requestQueue.isEmpty();
+    }
+}
+
+class InventoryService {
+
+    private HashMap<String, Integer> inventory;
+
+    InventoryService() {
+        inventory = new HashMap<>();
+        inventory.put("Single Room", 2);
+        inventory.put("Double Room", 2);
+        inventory.put("Suite Room", 1);
+    }
+
+    int getAvailability(String roomType) {
+        return inventory.getOrDefault(roomType, 0);
+    }
+
+    void decrementRoom(String roomType) {
+        inventory.put(roomType, inventory.get(roomType) - 1);
+    }
+
+    void displayInventory() {
+        System.out.println("\nCurrent Inventory:");
+        for (String type : inventory.keySet()) {
+            System.out.println(type + " : " + inventory.get(type));
         }
+    }
+}
+
+class BookingService {
+
+    private InventoryService inventory;
+    private Set<String> allocatedRoomIds;
+    private HashMap<String, Set<String>> roomAllocations;
+
+    BookingService(InventoryService inventory) {
+        this.inventory = inventory;
+        allocatedRoomIds = new HashSet<>();
+        roomAllocations = new HashMap<>();
+    }
+
+    void processReservation(Reservation r) {
+
+        int available = inventory.getAvailability(r.roomType);
+
+        if (available <= 0) {
+            System.out.println("No rooms available for " + r.roomType + " (Guest: " + r.guestName + ")");
+            return;
+        }
+
+        String roomId;
+        do {
+            roomId = r.roomType.replace(" ", "") + "-" + (int)(Math.random() * 1000);
+        } while (allocatedRoomIds.contains(roomId));
+
+        allocatedRoomIds.add(roomId);
+
+        roomAllocations.putIfAbsent(r.roomType, new HashSet<>());
+        roomAllocations.get(r.roomType).add(roomId);
+
+        inventory.decrementRoom(r.roomType);
+
+        System.out.println("Reservation confirmed for " + r.guestName);
+        System.out.println("Room Type: " + r.roomType + " | Assigned Room ID: " + roomId);
+    }
+}
+
+public class Main{
+
+    public static void main(String[] args) {
+
+        System.out.println("Book My Stay App v6.0 ");
+
+        BookingRequestQueue queue = new BookingRequestQueue();
+
+        queue.addRequest(new Reservation("disha", "Single Room"));
+        queue.addRequest(new Reservation("thanya", "Double Room"));
+        queue.addRequest(new Reservation("bavya", "Suite Room"));
+        queue.addRequest(new Reservation("kundana", "Single Room"));
+
+        InventoryService inventory = new InventoryService();
+        BookingService bookingService = new BookingService(inventory);
+
+        while (queue.hasRequests()) {
+            Reservation r = queue.getNextRequest();
+            bookingService.processReservation(r);
+        }
+
+        inventory.displayInventory();
     }
 }
