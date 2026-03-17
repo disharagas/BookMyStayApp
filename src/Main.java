@@ -1,15 +1,57 @@
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+import java.util.*;
+class AddOnService {
+    String serviceName;
+    double cost;
+    AddOnService(String serviceName, double cost) {
+        this.serviceName = serviceName;
+        this.cost = cost;
+    }
+}
+class AddOnServiceManager {
+    private HashMap<String, List<AddOnService>> serviceMap;
+    AddOnServiceManager() {
+        serviceMap = new HashMap<>();
+    }
+    void addService(String reservationId, AddOnService service) {
+        serviceMap.putIfAbsent(reservationId, new ArrayList<>());
+        serviceMap.get(reservationId).add(service);
+    }
+    double calculateTotalCost(String reservationId) {
+        double total = 0;
+        List<AddOnService> services = serviceMap.get(reservationId);
+        if (services != null) {
+            for (AddOnService s : services) {
+                total += s.cost;
+            }
+        }
+        return total;
+    }
+    void displayServices(String reservationId) {
+        System.out.println("\nServices for Reservation ID: " + reservationId);
+        List<AddOnService> services = serviceMap.get(reservationId);
+        if (services == null || services.isEmpty()) {
+            System.out.println("No add-on services selected.");
+            return;
+        }
+        for (AddOnService s : services) {
+            System.out.println(s.serviceName + " - " + s.cost);
+        }
+        System.out.println("Total Add-On Cost: " + calculateTotalCost(reservationId));
+    }
+}
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
-
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
-        }
+        System.out.println(" Book My Stay App ");
+        String reservationId = "RES123";
+        AddOnService wifi = new AddOnService("WiFi", 200);
+        AddOnService breakfast = new AddOnService("Breakfast", 500);
+        AddOnService spa = new AddOnService("Spa", 1000);
+        AddOnServiceManager manager = new AddOnServiceManager();
+        manager.addService(reservationId, wifi);
+        manager.addService(reservationId, breakfast);
+        manager.addService(reservationId, spa);
+        manager.displayServices(reservationId);
     }
 }
